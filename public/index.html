@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Petal Budget</title>
+<meta name="claude:search" content="A private monthly salary and budget tracker in Malaysian Ringgit. Add income and overtime, tick commitments as paid to update the remaining salary, and track investments and savings with charts. Soft pink, lavender and yellow personal finance dashboard.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fdf8f6;--card:#fff;--ink:#3d3550;--mut:#8c849c;--pink:#fde4ee;--pinkd:#e8789f;--lav:#ece5fb;--lavd:#8b6fd1;--yel:#fff4c7;--yeld:#d9a400;--grn:#47a97c;--grnbg:#e0f5ea;--red:#e56f8b;--redbg:#fde3ea;--line:#f0e8ee;--sh:0 6px 24px rgba(160,120,170,.12);color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1b28;--card:#2a2536;--ink:#f1ecf8;--mut:#a79fba;--pink:#47293a;--pinkd:#f08cb0;--lav:#383152;--lavd:#b49cf2;--yel:#4a4222;--yeld:#f2c94c;--grn:#6cc09a;--grnbg:#254236;--red:#f08098;--redbg:#4a2a35;--line:#3a3449;--sh:0 6px 24px rgba(0,0,0,.3);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1f1b28;--card:#2a2536;--ink:#f1ecf8;--mut:#a79fba;--pink:#47293a;--pinkd:#f08cb0;--lav:#383152;--lavd:#b49cf2;--yel:#4a4222;--yeld:#f2c94c;--grn:#6cc09a;--grnbg:#254236;--red:#f08098;--redbg:#4a2a35;--line:#3a3449;--sh:0 6px 24px rgba(0,0,0,.3);color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.side{position:fixed;inset:0 auto 0 0;width:230px;padding:24px 16px;background:var(--card);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:4px;padding-top:calc(24px + env(safe-area-inset-top,0px))}
+.logo{font-weight:800;font-size:20px;margin:0 8px 18px}
+.side a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;color:var(--mut);cursor:pointer;font-weight:600;transition:.2s;text-decoration:none}
+.side a:hover{background:var(--pink)}.side a.on{background:var(--pink);color:var(--pinkd)}
+main{margin-left:230px;padding:28px 32px 60px;max-width:1100px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+h1,h2,h3{margin:0}h1{font-size:26px}h2{font-size:18px;margin-bottom:12px}
+.ms{display:flex;gap:6px;align-items:center}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;width:100%;outline:none;transition:.2s}
+input:focus,select:focus{border-color:var(--lavd)}
+.ms input{width:auto}
+.btn{border:0;background:var(--pinkd);color:#fff;font:inherit;font-weight:700;padding:10px 18px;border-radius:999px;cursor:pointer;transition:.2s;box-shadow:var(--sh)}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
+.btn.soft{background:var(--lav);color:var(--lavd);box-shadow:none}.btn.red{background:var(--red)}
+.ic{border:0;background:none;cursor:pointer;font-size:16px;padding:4px;border-radius:8px}.ic:hover{background:var(--lav)}
+.card{background:var(--card);border-radius:22px;padding:20px;box-shadow:var(--sh);margin-bottom:18px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:18px}
+.g2{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.stat{margin:0;position:relative}.stat small{color:var(--mut);display:block;font-weight:600}.stat b{font-size:21px}.si{position:absolute;right:16px;top:14px;font-size:20px}
+.pink{background:var(--pink)}.lav{background:var(--lav)}.yel{background:var(--yel)}.grn{background:var(--grnbg)}.redc{background:var(--redbg)}
+.hero{background:linear-gradient(135deg,var(--pink),var(--lav));padding:26px}.hero b{font-size:36px;display:block}.hero small{font-weight:600;color:var(--mut)}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;border-radius:99px;transition:width .5s}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}
+.row .t{flex:1;min-width:0}.row .t b{display:block;overflow-wrap:anywhere}.row small,.mut{color:var(--mut)}
+.amt{font-weight:800;white-space:nowrap}
+.tag{font-size:12px;padding:2px 10px;border-radius:99px;font-weight:700}
+.tag.p{background:var(--grnbg);color:var(--grn)}.tag.u{background:var(--redbg);color:var(--red)}
+.chk{width:22px;height:22px;accent-color:var(--grn);cursor:pointer;flex:none}
+.empty{text-align:center;padding:30px 10px;color:var(--mut)}.empty div{font-size:38px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.dn{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.dn svg{width:130px;flex:none}.dn ul{list-style:none;margin:0;padding:0;flex:1;min-width:150px}
+.dn li{display:flex;align-items:center;gap:8px;font-size:13px}.dn li b{margin-left:auto}.dn i,.lg i{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
+.dt{font-size:9px;font-weight:800;fill:var(--ink)}.ax{font-size:9px;fill:var(--mut)}
+.lg{display:flex;gap:12px;font-size:12px;color:var(--mut);align-items:center;flex-wrap:wrap}
+.rem{background:var(--yel);border-radius:16px;padding:10px 14px;margin-bottom:8px;font-size:14px}.rem.late{background:var(--redbg)}
+table{width:100%;border-collapse:collapse}td{padding:9px 0;border-bottom:1px solid var(--line)}td:last-child{text-align:right;font-weight:800}
+.wrap{position:fixed;inset:0;background:rgba(50,40,70,.4);display:flex;align-items:center;justify-content:center;padding:16px;z-index:50}
+.modal{background:var(--card);border-radius:24px;padding:24px;width:100%;max-width:440px;max-height:90vh;overflow:auto;box-shadow:var(--sh)}
+.modal label{display:block;font-weight:700;font-size:13px;margin-bottom:12px}.modal label input,.modal label select{margin-top:4px;font-weight:400}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}#fe{color:var(--red);font-size:13px;min-height:18px}
+.gate{max-width:420px;margin:15vh auto;text-align:center}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;z-index:60}
+.pg{animation:f .35s ease}@keyframes f{from{opacity:0;transform:translateY(6px)}}
+@media(max-width:800px){.side{inset:auto 0 0 0;width:auto;flex-direction:row;overflow-x:auto;padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px));z-index:20;border:0;border-top:1px solid var(--line)}.logo{display:none}.side a{flex-direction:column;gap:0;font-size:11px;padding:6px 10px;white-space:nowrap}main{margin:0;padding:18px 16px 100px}.hero b{font-size:30px}}
+</style></head><body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rm=n=>"RM "+(+n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const sum=a=>a.reduce((t,x)=>t+(+x.amount||0),0);
+const MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const ymL=ym=>MN[+ym.slice(5)-1]+" "+ym.slice(0,4);
+const shift=(ym,d)=>{let[y,m]=ym.split("-").map(Number);m+=d;while(m<1){m+=12;y--}while(m>12){m-=12;y++}return y+"-"+String(m).padStart(2,"0")};
+const nw=new Date(),pad=n=>String(n).padStart(2,"0"),todayS=nw.getFullYear()+"-"+pad(nw.getMonth()+1)+"-"+pad(nw.getDate());
+const S={id:null,db:null,docs:[],page:"dash",ym:todayS.slice(0,7),ready:false,err:"",locked:false};
+const PAL=["#f7a8c4","#c7b3f0","#ffe28a","#8fd3b6","#f9c9a8","#a9d4f5","#e6a1d8","#bfe3a0"];
+const CATS={com:["Car Loan","House Loan","Rent","PTPTN","Credit Card","Personal Loan","Electricity Bill","Water Bill","Internet Bill","Phone Bill","Insurance","Family Allowance","Subscriptions","Other Expenses"],inv:["ASB","ASM","Tabung Haji","Unit Trust","Stocks","Gold","Other Investments"],sav:["Emergency Fund","Holiday","Gadget","House Deposit","General Savings"]};
+const F={
+inc:{t:"Income",f:[{k:"kind",l:"Type",t:"sel",o:["Basic Salary","Overtime (OT)","Other Income"]},{k:"name",l:"Description",t:"text",ph:"e.g. Monthly salary"},{k:"amount",l:"Amount (RM)",t:"number"},{k:"month",l:"Month",t:"month"}]},
+com:{t:"Commitment",f:[{k:"name",l:"Name",t:"text",ph:"e.g. Car Loan"},{k:"amount",l:"Amount (RM)",t:"number"},{k:"cat",l:"Category",t:"sel",o:CATS.com},{k:"due",l:"Due date",t:"date"},{k:"month",l:"Month",t:"month"},{k:"notes",l:"Notes (optional)",t:"text"}]},
+inv:{t:"Investment",f:[{k:"name",l:"Name",t:"text",ph:"e.g. ASB top-up"},{k:"amount",l:"Amount (RM)",t:"number"},{k:"cat",l:"Category",t:"sel",o:CATS.inv},{k:"date",l:"Date",t:"date"},{k:"notes",l:"Notes (optional)",t:"text"}]},
+sav:{t:"Savings",f:[{k:"name",l:"Name",t:"text",ph:"e.g. Emergency fund"},{k:"amount",l:"Amount (RM)",t:"number"},{k:"cat",l:"Category",t:"text",list:1,ph:"Pick or type your own"},{k:"month",l:"Month",t:"month"},{k:"notes",l:"Notes (optional)",t:"text"}]}};
+const L=t=>S.docs.filter(d=>d.type===t),M=(t,ym=S.ym)=>L(t).filter(d=>d.month===ym);
+const target=()=>+(S.docs.find(d=>d.type==="cfg")||{}).target||0;
+function calc(ym){const i=M("inc",ym),k=n=>sum(i.filter(x=>x.kind===n)),basic=k("Basic Salary"),ot=k("Overtime (OT)"),other=k("Other Income"),c=M("com",ym),paid=sum(c.filter(x=>x.paid)),total=sum(c),income=basic+ot+other;
+return{basic,ot,other,income,total,paid,unpaid:total-paid,left:income-paid,inv:sum(M("inv",ym)),invAcc:sum(L("inv").filter(x=>x.month<=ym)),sav:sum(M("sav",ym)),savAcc:sum(L("sav").filter(x=>x.month<=ym))}}
+const toast=m=>{let t=$("#toast");if(!t){t=document.createElement("div");t.id="toast";document.body.appendChild(t)}t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",3000)};
+const strip=d=>{const{id,...r}=d;return r};
+const api=async(m,u,b)=>{const r=await fetch(u,{method:m,headers:{"Content-Type":"application/json"},body:b?JSON.stringify(b):undefined});const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||"Request failed"),{status:r.status});return j};
+async function save(id,o){try{const{type,...data}=o;await api("PUT","/api/records/"+id,{type,data});const n={...o,id},i=S.docs.findIndex(d=>d.id===id);if(i<0)S.docs.push(n);else S.docs[i]=n;render()}catch(e){toast("Couldn’t save: "+e.message);boot()}}
+function tog(id){const d=S.docs.find(x=>x.id===id);d.paid=!d.paid;render();save(id,strip(d))}
+/* modal */
+function closeModal(){const m=$("#modal");if(m)m.remove()}
+function modal(h){closeModal();const w=document.createElement("div");w.id="modal";w.className="wrap";w.innerHTML=`<div class="modal">${h}</div>`;w.onclick=e=>{if(e.target===w)closeModal()};document.body.appendChild(w)}
+function ask(msg,fn){modal(`<h2>Are you sure?</h2><p>${esc(msg)}</p><div class="acts"><button class="btn soft" onclick="closeModal()">Cancel</button><button class="btn red" id="yes">Delete</button></div>`);$("#yes").onclick=()=>{closeModal();fn()}}
+function del(id){const d=S.docs.find(x=>x.id===id);ask(`Delete “${d.name}”? This can’t be undone.`,async()=>{try{await api("DELETE","/api/records/"+id);S.docs=S.docs.filter(x=>x.id!==id);render();toast("Deleted")}catch(e){toast("Couldn’t delete");boot()}})}
+const defs=t=>({month:S.ym,due:S.ym+"-25",date:S.ym===todayS.slice(0,7)?todayS:S.ym+"-01"});
+function openForm(type,id){const ex=id?S.docs.find(d=>d.id===id):null;type=type||ex.type;const v=k=>ex?ex[k]:(defs()[k]??"");
+const fl=F[type].f.map(f=>`<label>${f.l}${f.t==="sel"?`<select name="${f.k}">${f.o.map(o=>`<option ${o===v(f.k)?"selected":""}>${esc(o)}</option>`).join("")}</select>`:`<input name="${f.k}" type="${f.t}" value="${esc(v(f.k))}" ${f.t==="number"?'step="0.01" min="0" max="1000000000" inputmode="decimal"':f.t==="text"?'maxlength="80"':""} ${f.ph?`placeholder="${f.ph}"`:""} ${f.list?'list="dl"':""}>`}</label>`).join("");
+modal(`<h2>${ex?"Edit":"Add"} ${F[type].t}</h2><form onsubmit="submitForm(event,'${type}','${id||""}')" novalidate>${fl}<datalist id="dl">${CATS.sav.map(c=>`<option value="${c}">`).join("")}</datalist><div id="fe"></div><div class="acts"><button type="button" class="btn soft" onclick="closeModal()">Cancel</button><button class="btn">Save</button></div></form>`)}
+async function submitForm(e,type,id){e.preventDefault();const fd=Object.fromEntries(new FormData(e.target));let err="";
+for(const f of F[type].f)if(f.k!=="notes"&&!String(fd[f.k]||"").trim()){err=f.l+" is required.";break}
+if(!err&&!(+fd.amount>0))err="Amount must be greater than 0.";
+if(err){$("#fe").textContent=err;return}
+fd.amount=+(+fd.amount).toFixed(2);fd.type=type;if(type==="inv")fd.month=fd.date.slice(0,7);
+const ex=id&&S.docs.find(d=>d.id===id);if(type==="com")fd.paid=ex?!!ex.paid:false;
+await save(id||type+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),fd);closeModal();toast("Saved ✨")}
+async function copyPrev(){const p=M("com",shift(S.ym,-1));if(!p.length)return toast("No commitments last month to copy");
+ask2(`Copy ${p.length} commitment(s) from ${ymL(shift(S.ym,-1))}, as unpaid?`,async()=>{for(const d of p){const o={...strip(d),paid:false,month:S.ym,due:S.ym+d.due.slice(7)};await save("com_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),o)}toast("Copied")})}
+function ask2(msg,fn){modal(`<h2>Please confirm</h2><p>${esc(msg)}</p><div class="acts"><button class="btn soft" onclick="closeModal()">Cancel</button><button class="btn" id="yes">Yes</button></div>`);$("#yes").onclick=()=>{closeModal();fn()}}
+async function saveTarget(){const v=+$("#tgt").value;if(!(v>=0)||$("#tgt").value==="")return toast("Enter a valid target");await save("cfg",{type:"cfg",target:v});toast("Target saved")}
+function resetAll(){ask("Delete ALL your income, commitments, investments and savings records?",async()=>{try{await api("DELETE","/api/records");S.docs=[];render();toast("All data cleared")}catch(e){toast("Couldn’t clear data")}})}
+/* charts */
+const grp=(a,k)=>{const m={};a.forEach(x=>m[x[k]||"Other"]=(m[x[k]||"Other"]||0)+(+x.amount||0));return Object.entries(m).map(([l,v],i)=>({l,v,c:PAL[i%PAL.length]}))};
+function donut(it,center){const t=sum(it.map(x=>({amount:x.v})));if(!t)return`<p class="mut">Nothing to chart yet.</p>`;const C=251.33;let a=0;
+const seg=it.filter(x=>x.v>0).map(x=>{const n=x.v/t*C,s=`<circle r="40" cx="60" cy="60" fill="none" stroke="${x.c}" stroke-width="16" stroke-dasharray="${n} ${C-n}" stroke-dashoffset="${-a}" transform="rotate(-90 60 60)"/>`;a+=n;return s}).join("");
+return`<div class="dn"><svg viewBox="0 0 120 120">${seg}<text x="60" y="64" text-anchor="middle" class="dt">${esc(center)}</text></svg><ul>${it.filter(x=>x.v>0).map(x=>`<li><i style="background:${x.c}"></i>${esc(x.l)}<b>${rm(x.v)}</b></li>`).join("")}</ul></div>`}
+function trend(){const ms=[-5,-4,-3,-2,-1,0].map(d=>shift(S.ym,d)),D=ms.map(calc),mx=Math.max(1,...D.flatMap(c=>[c.income,c.paid,c.sav]));
+return`<svg viewBox="0 0 300 145">${D.map((c,i)=>{const x=10+i*48;return[[c.income,"var(--pinkd)"],[c.paid,"var(--lavd)"],[c.sav,"var(--yeld)"]].map(([v,f],j)=>`<rect x="${x+j*12}" y="${115-v/mx*100}" width="10" height="${v/mx*100}" rx="3" fill="${f}"/>`).join("")+`<text x="${x+16}" y="132" text-anchor="middle" class="ax">${MN[+ms[i].slice(5)-1]}</text>`}).join("")}</svg><div class="lg"><i style="background:var(--pinkd)"></i>Income <i style="background:var(--lavd)"></i>Paid commitments <i style="background:var(--yeld)"></i>Savings</div>`}
+const bar=(p,c)=>`<div class="bar"><i style="width:${Math.max(0,Math.min(100,p))}%;background:${c}"></i></div>`;
+const empty=(i,t,b)=>`<div class="empty"><div>${i}</div><p>${t}</p>${b||""}</div>`;
+const add=t=>`<button class="btn" onclick="openForm('${t}')">+ Add</button>`;
+const acts=id=>`<button class="ic" title="Edit" onclick="openForm(null,'${esc(id)}')">✏️</button><button class="ic" title="Delete" onclick="del('${esc(id)}')">🗑️</button>`;
+const stat=(l,v,c,i)=>`<div class="card stat ${c}"><span class="si">${i}</span><small>${l}</small><b>${rm(v)}</b></div>`;
+function comRow(d){return`<div class="row"><input type="checkbox" class="chk" ${d.paid?"checked":""} onchange="tog('${esc(d.id)}')" aria-label="Mark paid"><div class="t"><b>${esc(d.name)}</b><small>${esc(d.cat)} · due ${esc(d.due)}${d.notes?" · "+esc(d.notes):""}</small></div><span class="tag ${d.paid?"p":"u"}">${d.paid?"Paid":"Unpaid"}</span><span class="amt">${rm(d.amount)}</span>${acts(d.id)}</div>`}
+/* pages */
+const P={
+dash(c){const rem=L("com").filter(d=>!d.paid&&d.due).map(d=>({d,n:Math.round((new Date(d.due+"T00:00:00")-new Date(todayS+"T00:00:00"))/864e5)})).filter(x=>x.n<=7).sort((a,b)=>a.n-b.n);
+const pc=c.total?c.paid/c.total*100:0,tg=target();
+return`<div class="card hero"><small>Remaining salary · ${ymL(S.ym)}</small><b>${rm(c.left)}</b><small>Total income ${rm(c.income)} − paid commitments ${rm(c.paid)}</small></div>
+<div class="grid">${stat("Basic Salary",c.basic,"pink","💼")}${stat("Overtime (OT)",c.ot,"pink","⏰")}${stat("Total Income",c.income,"pink","💗")}${stat("Total Commitments",c.total,"redc","🧾")}${stat("Total Investment",c.invAcc,"lav","📈")}${stat("Total Savings",c.savAcc,"yel","🐷")}</div>
+${rem.length?`<div class="card"><h2>🔔 Reminders</h2>${rem.slice(0,6).map(({d,n})=>`<div class="rem ${n<0?"late":""}"><b>${esc(d.name)}</b> · ${rm(d.amount)} — ${n<0?`overdue by ${-n} day(s)`:n===0?"due today":`due in ${n} day(s)`}</div>`).join("")}</div>`:""}
+<div class="g2"><div class="card"><h2>Commitments paid</h2>${bar(pc,"var(--grn)")}<small class="mut">${rm(c.paid)} paid of ${rm(c.total)} · ${rm(c.unpaid)} still unpaid</small></div>
+<div class="card"><h2>Savings goal</h2>${tg?bar(c.sav/tg*100,"var(--yeld)")+`<small class="mut">${rm(c.sav)} of ${rm(tg)} this month</small>`:`<p class="mut">Set a monthly target in Settings.</p>`}</div>
+<div class="card"><h2>Income</h2>${donut([{l:"Basic",v:c.basic,c:PAL[0]},{l:"Overtime",v:c.ot,c:PAL[1]},{l:"Other",v:c.other,c:PAL[2]}],rm(c.income).replace("RM ",""))}</div>
+<div class="card"><h2>Commitments by category</h2>${donut(grp(M("com"),"cat"),rm(c.total).replace("RM ",""))}</div></div>`},
+inc(c){const l=M("inc").sort((a,b)=>a.kind.localeCompare(b.kind));
+return`<div class="top"><h2>My Income · ${ymL(S.ym)}</h2>${add("inc")}</div><div class="grid">${stat("Basic Salary",c.basic,"pink","💼")}${stat("Overtime (OT)",c.ot,"pink","⏰")}${stat("Other Income",c.other,"pink","✨")}${stat("Total Income",c.income,"yel","💗")}</div>
+<div class="card">${l.length?l.map(d=>`<div class="row"><div class="t"><b>${esc(d.name)}</b><small>${esc(d.kind)}</small></div><span class="amt">${rm(d.amount)}</span>${acts(d.id)}</div>`).join(""):empty("💗","No income recorded for this month yet.",add("inc"))}</div>`},
+com(c){const l=M("com").sort((a,b)=>a.due.localeCompare(b.due)),u=l.filter(d=>!d.paid),p=l.filter(d=>d.paid);
+return`<div class="top"><h2>My Commitments · ${ymL(S.ym)}</h2><div><button class="btn soft" onclick="copyPrev()">Copy last month</button> ${add("com")}</div></div>
+<div class="grid">${stat("Total",c.total,"lav","🧾")}${stat("Paid",c.paid,"grn","✅")}${stat("Unpaid",c.unpaid,"redc","⏳")}${stat("Remaining salary",c.left,"pink","💗")}</div>
+${l.length?`<div class="g2"><div class="card"><h2>⏳ Unpaid (${u.length})</h2>${u.map(comRow).join("")||"<p class=mut>All paid 🎉</p>"}</div><div class="card"><h2>✅ Paid (${p.length})</h2>${p.map(comRow).join("")||"<p class=mut>Nothing paid yet.</p>"}</div></div>`:`<div class="card">${empty("🧾","No commitments for this month yet.",add("com"))}</div>`}`},
+inv(c){const l=M("inv").sort((a,b)=>a.date.localeCompare(b.date));
+return`<div class="top"><h2>Investments · ${ymL(S.ym)}</h2>${add("inv")}</div><div class="grid">${stat("Invested this month",c.inv,"lav","📈")}${stat("Accumulated",c.invAcc,"lav","🏦")}</div>
+<div class="g2"><div class="card">${l.length?l.map(d=>`<div class="row"><div class="t"><b>${esc(d.name)}</b><small>${esc(d.cat)} · ${esc(d.date)}${d.notes?" · "+esc(d.notes):""}</small></div><span class="amt">${rm(d.amount)}</span>${acts(d.id)}</div>`).join(""):empty("📈","No investments this month.",add("inv"))}</div>
+<div class="card"><h2>Allocation (accumulated)</h2>${donut(grp(L("inv").filter(x=>x.month<=S.ym),"cat"),rm(c.invAcc).replace("RM ",""))}</div></div>`},
+sav(c){const l=M("sav"),tg=target(),p=tg?c.sav/tg*100:0;
+return`<div class="top"><h2>Savings · ${ymL(S.ym)}</h2>${add("sav")}</div><div class="grid">${stat("Saved this month",c.sav,"yel","🐷")}${stat("Accumulated",c.savAcc,"yel","🍯")}</div>
+<div class="card"><h2>Monthly target</h2>${tg?bar(p,"var(--yeld)")+`<b>${p.toFixed(0)}%</b> <span class="mut">· ${rm(c.sav)} of ${rm(tg)}${c.sav>=tg?" — goal reached! 🎉":""}</span>`:`<p class="mut">No target yet. Set one in Settings.</p>`}</div>
+<div class="card">${l.length?l.map(d=>`<div class="row"><div class="t"><b>${esc(d.name)}</b><small>${esc(d.cat)}${d.notes?" · "+esc(d.notes):""}</small></div><span class="amt">${rm(d.amount)}</span>${acts(d.id)}</div>`).join(""):empty("🐷","No savings recorded this month.",add("sav"))}</div>`},
+rep(c){const r=[["Basic salary",c.basic],["OT income",c.ot],["Other income",c.other],["Total income",c.income],["Total commitments",c.total],["Paid commitments",c.paid],["Unpaid commitments",c.unpaid],["Remaining salary",c.left],["Investments (month)",c.inv],["Investments (accumulated)",c.invAcc],["Savings (month)",c.sav],["Savings (accumulated)",c.savAcc]];
+return`<h2>Monthly Report · ${ymL(S.ym)}</h2><div class="g2"><div class="card"><table>${r.map(([a,b])=>`<tr><td>${a}</td><td>${rm(b)}</td></tr>`).join("")}</table></div>
+<div><div class="card"><h2>Income breakdown</h2>${donut([{l:"Basic",v:c.basic,c:PAL[0]},{l:"Overtime",v:c.ot,c:PAL[1]},{l:"Other",v:c.other,c:PAL[2]}],"Income")}</div>
+<div class="card"><h2>Commitment breakdown</h2>${donut(grp(M("com"),"cat"),"Total")}</div></div>
+<div class="card"><h2>Investment allocation</h2>${donut(grp(L("inv").filter(x=>x.month<=S.ym),"cat"),"Invested")}</div>
+<div class="card"><h2>Savings by category</h2>${donut(grp(M("sav"),"cat"),"Saved")}${target()?bar(c.sav/target()*100,"var(--yeld)")+`<small class="mut">${rm(c.sav)} of ${rm(target())} target</small>`:""}</div>
+<div class="card" style="grid-column:1/-1"><h2>Monthly trends (last 6 months)</h2>${trend()}</div></div>`},
+set(){return`<h2>Settings</h2><div class="card"><h3>Monthly savings target (RM)</h3><div class="top" style="margin-top:10px"><input id="tgt" type="number" min="0" step="0.01" value="${target()||""}" placeholder="e.g. 500" style="max-width:220px"><button class="btn" onclick="saveTarget()">Save target</button></div></div>
+<div class="card"><h3>Your data</h3><p class="mut">Your records are stored in your own account and are visible only to you.</p><button class="btn red" onclick="resetAll()">Delete all my data</button></div>`},
+out(){return`<div class="card gate"><h2>Logout</h2><p class="mut">Sign out of ${esc(S.email)} on this device.</p><button class="btn" onclick="logout()">Log out</button></div>`}};
+const NAV=[["dash","🏠","Dashboard"],["inc","💗","My Income"],["com","🧾","My Commitments"],["inv","📈","Investments"],["sav","🐷","Savings"],["rep","📊","Monthly Reports"],["set","⚙️","Settings"],["out","🚪","Logout"]];
+const lbl='display:block;font-weight:700;font-size:13px;margin-bottom:12px';
+function authView(){const reg=S.mode==="reg";$("#app").innerHTML=`<div class="card gate"><h1>🌸 Petal Budget</h1><p class="mut">${reg?"Create your private account":"Welcome back"}</p><form onsubmit="auth(event)" novalidate style="text-align:left"><label style="${lbl}">Email<input name="email" type="email" autocomplete="email" maxlength="120" style="margin-top:4px"></label><label style="${lbl}">Password<input name="password" type="password" autocomplete="${reg?"new-password":"current-password"}" maxlength="100" style="margin-top:4px"></label>${reg?'<small class="mut">At least 8 characters.</small>':""}<div id="fe" style="color:var(--red);font-size:13px;min-height:22px"></div><button class="btn" style="width:100%">${reg?"Create account":"Log in"}</button></form><p><a href="#" onclick="S.mode='${reg?"login":"reg"}';render();return false" style="color:var(--lavd)">${reg?"I already have an account":"Create a new account"}</a></p></div>`}
+async function auth(e){e.preventDefault();const fd=Object.fromEntries(new FormData(e.target)),fe=$("#fe");if(!/^\S+@\S+\.\S+$/.test(fd.email||""))return fe.textContent="Enter a valid email.";if(S.mode==="reg"&&(fd.password||"").length<8)return fe.textContent="Password must be at least 8 characters.";try{await api("POST",S.mode==="reg"?"/api/register":"/api/login",fd);await boot()}catch(x){fe.textContent=x.message}}
+async function logout(){try{await api("POST","/api/logout")}catch(e){}S.docs=[];S.ready=false;S.needAuth=true;S.page="dash";render()}
+const go=p=>{S.page=p;render();scrollTo(0,0)};
+function setYm(v){if(/^\d{4}-\d{2}$/.test(v)){S.ym=v;render()}}
+function render(){const a=$("#app"),gate=(h,x="")=>a.innerHTML=`<div class="card gate"><h1>🌸 Petal Budget</h1><p class="mut">${h}</p>${x}</div>`;
+if(S.needAuth)return authView();if(S.err)return gate(esc(S.err));if(!S.ready)return gate("Opening your private records…");
+if(S.locked)return gate("Your figures are hidden.",`<button class="btn" onclick="S.locked=false;render()">Unlock</button>`);
+const c=calc(S.ym);
+a.innerHTML=`<nav class="side"><div class="logo">🌸 Petal Budget</div>${NAV.map(([k,i,l])=>`<a class="${S.page===k?"on":""}" onclick="go('${k}')"><span>${i}</span>${l}</a>`).join("")}</nav>
+<main><header><h1>${NAV.find(n=>n[0]===S.page)[2]}</h1><div class="ms"><button class="ic" aria-label="Previous month" onclick="setYm(shift(S.ym,-1))">◀</button><input type="month" value="${S.ym}" onchange="setYm(this.value)"><button class="ic" aria-label="Next month" onclick="setYm(shift(S.ym,1))">▶</button></div></header><section class="pg">${P[S.page](c)}</section></main>`}
+async function boot(){try{const r=await api("GET","/api/me");S.email=r.email;const d=await api("GET","/api/records");S.docs=d.records.map(x=>({...x.data,id:x.id,type:x.type}));S.needAuth=false;S.ready=true;S.err=""}catch(e){if(e.status===401)S.needAuth=true;else S.err="Couldn’t load your data. Please refresh."}render()}
+boot();
+</script></body></html>
